@@ -317,6 +317,9 @@ if (!function_exists('ensureApprovalSchema')) {
         }
         if (isset($cols['tg_messages'])) schemaQuerySafe($db, 'ALTER TABLE approval_requests DROP COLUMN tg_messages');
         schemaQuerySafe($db, "DELETE FROM settings WHERE key_name LIKE 'telegram\\_%' OR key_name = 'approval_chat_id'");
+        // Nama petugas tidak boleh terisi nama orang tertentu bila kolomnya tidak dikirim.
+        schemaQuerySafe($db, "ALTER TABLE audit_logs ALTER COLUMN user_nama SET DEFAULT ''");
+        schemaQuerySafe($db, "ALTER TABLE drop_ins ALTER COLUMN petugas_nama SET DEFAULT ''");
         if (isset($cols['status']) && strpos($cols['status'], 'cancelled') === false) {
             schemaQuerySafe($db, "ALTER TABLE approval_requests MODIFY COLUMN status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending'");
         }
