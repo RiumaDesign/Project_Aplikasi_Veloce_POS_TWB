@@ -20,7 +20,7 @@ Kebutuhan: PHP 8.3 (ekstensi mysqli), MySQL 8 atau MariaDB 10.4 ke atas, Apache.
 docker compose up --build
 ```
 
-Buka `http://localhost:8080`. Password akun contoh tampil satu kali di log bila tidak diisi lewat variabel lingkungan.
+Buka `http://localhost:8080`. Akun contoh terkunci sampai `VELOCE_ADMIN_PASSWORD` dan `VELOCE_DEMO_PASSWORD` diisi (minimal 8 karakter) di berkas `.env`.
 
 **Dengan Laragon atau XAMPP**
 
@@ -49,7 +49,7 @@ Aplikasi membutuhkan PHP dan MySQL, sehingga tidak bisa berjalan di GitHub Pages
    | `VELOCE_ADMIN_PASSWORD` | password akun `admin` |
    | `VELOCE_DEMO_PASSWORD` | password akun contoh lainnya |
 
-3. Buat domain publik di pengaturan jaringan layanan aplikasi. Database terisi otomatis saat aplikasi pertama kali menyala.
+3. Buat domain publik di pengaturan jaringan layanan aplikasi. Database terisi otomatis saat aplikasi pertama kali menyala. Akun terkunci sampai kedua variabel password diisi, dan mengganti nilainya mengganti password akunnya.
 4. Pasang volume di `/var/www/html/uploads` dan `/var/www/html/storage` bila foto produk dan berkas cadangan harus bertahan setelah pemasangan ulang.
 
 **Hosting PHP biasa (cPanel dan sejenisnya)**

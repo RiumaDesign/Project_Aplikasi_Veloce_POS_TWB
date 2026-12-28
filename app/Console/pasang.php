@@ -5,10 +5,12 @@
  *   php app/Console/pasang.php              mengisi database kosong dengan struktur dan data contoh, lalu mengatur password
  *   php app/Console/pasang.php --kosong     sama, tetapi tanpa transaksi contoh (hanya data induk)
  *   php app/Console/pasang.php --password   hanya mengatur ulang password akun contoh
+ *   php app/Console/pasang.php --otomatis   dipakai kontainer: password hanya diatur dari variabel lingkungan, tidak pernah dicetak
  *   php app/Console/pasang.php --cetak-sql  mencetak perintah SQL pengatur password (untuk hosting tanpa terminal)
  *
  * Password diambil dari variabel lingkungan VELOCE_ADMIN_PASSWORD (akun admin) dan VELOCE_DEMO_PASSWORD (akun lain).
- * Bila tidak diisi, password acak dibuat dan ditampilkan satu kali di layar atau log.
+ * Bila tidak diisi, password acak dibuat dan ditampilkan satu kali di layar. Pada mode --otomatis akun tetap terkunci
+ * sampai variabelnya diisi; mengganti nilai variabel lalu menyalakan ulang aplikasi mengganti password akunnya.
  * Database yang sudah berisi tabel tidak pernah ditimpa.
  */
 
@@ -99,7 +101,38 @@ if (!$adaTabel) {
     echo "Database sudah berisi tabel, tidak ada yang ditimpa.\n";
 }
 
-if (!$adaTabel || in_array('--password', $args, true)) {
+if (in_array('--otomatis', $args, true)) {
+    foreach (['VELOCE_ADMIN_PASSWORD' => ['admin'], 'VELOCE_DEMO_PASSWORD' => ['supervisor', 'gudang1', 'gudang2', 'kasir1', 'kasir2']] as $env => $akun) {
+        $nilai = (string) appEnv($env, '');
+        if (strlen($nilai) < 8) {
+            echo "$env belum diisi (minimal 8 karakter): password akun " . implode(', ', $akun) . " tidak diubah.\n";
+            continue;
+        }
+        // Sidik nilai terakhir disimpan, supaya password yang diganti dari dalam aplikasi tidak ditimpa setiap kali menyala.
+        $kunci = 'sidik_' . strtolower($env);
+        $stmt = $db->prepare('SELECT value FROM settings WHERE key_name = ?');
+        $stmt->bind_param('s', $kunci);
+        $stmt->execute();
+        $sidik = (string) ($stmt->get_result()->fetch_row()[0] ?? '');
+        $stmt->close();
+        if ($sidik !== '' && password_verify($nilai, $sidik)) continue;
+
+        $hash = password_hash($nilai, PASSWORD_DEFAULT);
+        $stmt = $db->prepare("UPDATE users SET password_hash = ?, status = 'active', login_attempts = 0 WHERE username = ?");
+        foreach ($akun as $nama) {
+            $stmt->bind_param('ss', $hash, $nama);
+            $stmt->execute();
+        }
+        $stmt->close();
+        $sidik = password_hash($nilai, PASSWORD_DEFAULT);
+        $stmt = $db->prepare("INSERT INTO settings (key_name, value, category, type, description) VALUES (?, ?, 'system', 'string', 'Sidik password awal (diisi oleh pasang.php)')
+                              ON DUPLICATE KEY UPDATE value = VALUES(value)");
+        $stmt->bind_param('ss', $kunci, $sidik);
+        $stmt->execute();
+        $stmt->close();
+        echo "Password akun " . implode(', ', $akun) . " diatur dari $env.\n";
+    }
+} elseif (!$adaTabel || in_array('--password', $args, true)) {
     foreach (pernyataanPassword() as $sql) $db->query($sql);
 }
 $db->query("SELECT RELEASE_LOCK('veloce_pasang')");
