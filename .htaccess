@@ -1,0 +1,7 @@
+# Blokir file cadangan, dump database, dan catatan pengembang agar tidak bisa diunduh lewat browser.
+<FilesMatch "\.(bak|sql|txt|md|log|ini|env|yml|json|sh|conf)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(\.|Dockerfile)">
+    Require all denied
+</FilesMatch>

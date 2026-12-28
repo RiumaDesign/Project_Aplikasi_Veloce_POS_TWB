@@ -1,105 +1,119 @@
-# Veloce POS - PT Taman Wisata Borobudur, Prambanan & Ratu Boko (TWB)
+# Veloce POS
 
-![TWB Logo](assets/images/logo_twb.png)
+Aplikasi kasir dan gudang minuman berbasis web untuk outlet dan vending machine di kawasan wisata. Dibangun sebagai Capstone Project Teknik Informatika S1, Fakultas Teknik, Universitas Muhammadiyah Magelang.
 
-Sistem Point of Sale (POS), Inventori Multi-Lokasi, dan Pengawasan Distribusi Stok Terpadu untuk operasional **PT Taman Wisata Candi Borobudur, Prambanan & Ratu Boko**.
+Tiga portal dalam satu aplikasi:
 
-Aplikasi ini mengintegrasikan seluruh operasional kasir retail fisik, mesin otomatis (*Vending Machine* VM 1 s/d VM 9+), serta logistik Gudang Pusat Borobudur ke dalam satu ekosistem terpadu secara *real-time*.
+- **Administrator**: pemantauan stok semua titik, laporan penjualan, persetujuan transaksi, jejak audit, akun dan hak akses.
+- **Gudang**: barang masuk, kirim barang (DO) dengan urutan FEFO, penjualan vending machine, retur, stock opname, cadangan database.
+- **Kasir**: buka dan tutup shift, transaksi tunai dan QRIS, struk, pembatalan yang menunggu persetujuan.
 
----
+Data di `database/veloce_pos.sql` adalah data contoh. Vendor, pengguna, stok, dan transaksinya fiktif.
 
-## 🌟 Fitur Utama Sistem
+Kebutuhan: PHP 8.3 (ekstensi mysqli), MySQL 8 atau MariaDB 10.4 ke atas, Apache.
 
-### 1. Terminal Kasir POS Modern (*Cashier Interface*)
-- Antarmuka berkecepatan tinggi berbasis *Glassmorphism UI* dengan performa instan tanpa reload halaman.
-- Mendukung multi-terminal/outlet kasir fisik (Outlet Museum, Outlet Refreshment Barat, dsb.).
-- Perhitungan total transaksi, diskon, pembayaran Tunai (*Cash*), dan QRIS dinamis secara otomatis.
-- Cetak struk belanja thermal 58mm / 80mm standar retail dengan logo resmi PT TWB.
-- Pengalihan tema ganda instan: **Mode Gelap (*Dark Mode*)** dan **Mode Terang (*Light Mode*)** berstandar kontras tinggi (WCAG AAA).
+## Menjalankan di komputer sendiri
 
-### 2. Dashboard Admin Khusus & Analisis Eksekutif
-- **Grafik & Analisis Pendapatan:**
-  - Grafik donat interaktif proporsi **Omzet Penjualan per Outlet & Vending Machine**.
-  - Diagram batang kuantitas produk terlaris (*Top-Selling Products*).
-  - Monitoring visual perbandingan ketersediaan stok fisik Gudang vs Outlet Museum vs Outlet Barat.
-- **Buku Mutasi & Kontrol Persediaan Barang (*Audit Trail*):**
-  - **4 Kartu Metrik Ringkasan Eksekutif (*KPI Cards*):** Pasokan Masuk (*Inbound*), Mutasi DO (*Transfer*), Penjualan Retail (*Outbound*), dan Retur & Kerusakan (*Karantina*).
-  - Pencatatan log mutasi kronologis 1-to-1: Waktu, Nomor Dokumen/Nota, Kode SKU Produk (`#PRD-xxx`), Lokasi Asal-Tujuan, Volume (+/-), Penanggung Jawab, dan Catatan Audit.
-  - Filter multi-kriteria: Kategori mutasi, produk, titik lokasi, dan rentang tanggal.
-- **Ekspor Dokumen Resmi (BUMN / Instansi):**
-  - Cetak laporan PDF resmi lengkap dengan Kop Surat PT Taman Wisata Candi Borobudur, Prambanan & Ratu Boko, tabel Ringkasan Eksekutif, dan tanda tangan Supervisor Logistik.
-  - Unduh rekapitulasi data dalam format Microsoft Excel (.xls) dan CSV yang kompatibel dengan sistem ERP.
-  - Audit log pencatatan riwayat pengunduhan berkas (*who, when, what, ip address*).
+**Dengan Docker**
 
-### 3. Matriks Stok Multi-Lokasi Dinamis
-- Visualisasi matriks stok tabel silang (*cross-table*) seluruh produk terhadap seluruh titik lokasi (Gudang Pusat, Outlet Fisik, dan Vending Machine VM 1 s/d VM 9+).
-- Penambahan stok masuk gudang (*Inbound Supply*) dari vendor/distributor.
-- Penerbitan *Delivery Order (DO)* otomatis untuk pengiriman barang antar-titik.
-- Modul Retur & Barang Rusak untuk karantina produk kedaluwarsa atau cacat kemasan.
+```
+docker compose up --build
+```
 
-### 4. Sistem Pop-up Modal Kustom Modern
-- Dialog konfirmasi mandiri (*Pure Standalone CSS & JS - Zero Dependency*) menggantikan pop-up native browser `alert()` dan `confirm()`.
-- Animasi halus, penataan terpusat z-index tinggi, dukungan navigasi keyboard (`Escape` untuk batal), dan tampilan adaptif di Dark/Light Mode.
+Buka `http://localhost:8080`. Password akun contoh tampil satu kali di log bila tidak diisi lewat variabel lingkungan.
 
-### 5. Pusat Notifikasi & Sistem Peringatan Real-time Admin
-- **Top Navigation Bar:** Navigasi atas Glassmorphism modern dengan tombol toggle sidebar, breadcrumbs, dan indikator status online.
-- **Peringatan Stok Otomatis:** Deteksi cerdas stok menipis ($\le 10$ pcs) dan stok kritis/habis ($0 - 3$ pcs) di seluruh gudang, outlet museum, outlet barat, dan vending machine VM 1-9+.
-- **Dropdown Lonceng Interaktif:** Dilengkapi lencana merah menyala (*pulse badge counter*), tab filter (*Semua, Stok Kritis, Retur, Sistem*), waktu lampau ramah (*time ago*), tombol tautan aksi langsung, serta fungsi *Tandai Semua Dibaca*.
-- **Polling Real-time:** Polling otomatis di latar belakang setiap 30 detik tanpa perlu memuat ulang (*reload*) halaman.
+**Dengan Laragon atau XAMPP**
 
----
+1. Taruh folder ini di folder web, lalu buat database kosong bernama `veloce_pos`.
+2. Salin `.env.example` menjadi `.env`, isi koneksi database, `VELOCE_ADMIN_PASSWORD`, dan `VELOCE_DEMO_PASSWORD`.
+3. Jalankan `php app/Console/pasang.php` dari folder proyek, lalu buka aplikasi di browser.
 
-## 🛠️ Arsitektur & Teknologi
+Akun contoh: `admin` (super admin), `supervisor`, `gudang1`, `gudang2`, `kasir1`, `kasir2`. Tidak ada password bawaan di repositori ini.
 
-- **Backend:** PHP 8.x (Native Object-Oriented & Procedural Hybrid, Clean Architecture).
-- **Database:** MySQL / MariaDB dengan *Foreign Key Constraints*, *Triggers*, dan *Transactions (ACID)*.
-- **Frontend Styling:** Vanilla CSS3, Custom Glassmorphism Theme Engine, Tailwind CSS Utility, Google Fonts (Inter).
-- **Visualisasi Grafik:** Chart.js Library.
-- **Dokumentasi & Ekspor:** Native HTML-to-PDF Print Engine & Excel BIFF-Compatible XML.
+## Memasang di hosting
 
----
+Aplikasi membutuhkan PHP dan MySQL, sehingga tidak bisa berjalan di GitHub Pages.
 
-## 🚀 Panduan Instalasi & Menjalankan Lokal
+**Railway** (memakai `Dockerfile` dan `railway.json`)
 
-### Prasyarat:
-- Web Server Apache & Database MySQL (direkomendasikan menggunakan [XAMPP](https://www.apachefriends.org/)).
-- PHP versi 8.0 ke atas.
+1. Buat proyek baru dari repositori ini, lalu tambahkan layanan MySQL di proyek yang sama.
+2. Isi variabel pada layanan aplikasi:
 
-### Langkah-Langkah:
-1. **Clone Repositori:**
-   ```bash
-   git clone https://github.com/RiumaDesign/Project_Aplikasi_Veloce_POS_TWB.git
-   ```
-2. Pindahkan folder proyek ke direktori web server Anda (misalnya: `C:/xampp/htdocs/pos`).
-3. **Import Database:**
-   - Buka `http://localhost/phpmyadmin/`.
-   - Buat database baru bernama: `veloce_pos`.
-   - Import berkas SQL terbaru yang berada di:
-     `database/veloce_pos_latest.sql`.
-4. **Konfigurasi Database (Jika Diperlukan):**
-   - Buka file `config/database.php`:
-     ```php
-     $db_host = "localhost";
-     $db_user = "root";
-     $db_pass = "";
-     $db_name = "veloce_pos";
-     ```
-5. **Jalankan Aplikasi:**
-   - **Terminal Kasir POS:** `http://localhost/pos/index.php`
-   - **Dashboard Admin Khusus:** `http://localhost/pos/dashboard.php?page=analytics`
-   - **Login Sesi:** `http://localhost/pos/login.php`
+   | Variabel | Nilai |
+   | --- | --- |
+   | `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+   | `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+   | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASS` | `${{MySQL.MYSQLPASSWORD}}` |
+   | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+   | `VELOCE_ADMIN_PASSWORD` | password akun `admin` |
+   | `VELOCE_DEMO_PASSWORD` | password akun contoh lainnya |
 
----
+3. Buat domain publik di pengaturan jaringan layanan aplikasi. Database terisi otomatis saat aplikasi pertama kali menyala.
+4. Pasang volume di `/var/www/html/uploads` dan `/var/www/html/storage` bila foto produk dan berkas cadangan harus bertahan setelah pemasangan ulang.
 
-## 👥 Hak Akses & Akun Bawaan
+**Hosting PHP biasa (cPanel dan sejenisnya)**
 
-| Role | Username | Password | Akses Halaman |
-| :--- | :--- | :--- | :--- |
-| **Admin Khusus** | `admin` | `admin123` | Dashboard Admin, Analisis Omzet, Kelola Produk, Kelola Stok, Kelola Kasir, Kelola Outlet |
-| **Petugas Kasir** | `budi` | `kasir123` | Terminal Kasir POS & Transaksi Pembayaran |
-| **Petugas Kasir** | `siti` | `kasir123` | Terminal Kasir POS & Transaksi Pembayaran |
+1. Unggah semua berkas, lalu impor `database/veloce_pos.sql` lewat phpMyAdmin.
+2. Isi `.env` dengan koneksi database dari hosting.
+3. Di komputer sendiri jalankan `php app/Console/pasang.php --cetak-sql`, lalu tempel hasilnya di tab SQL phpMyAdmin untuk mengaktifkan akun.
 
----
+## Memperbarui aplikasi yang sudah berjalan
 
-## 📄 Lisensi & Hak Cipta
-Hak Cipta © 2026 PT Taman Wisata Candi Borobudur, Prambanan & Ratu Boko (TWB). Seluruh hak cipta dilindungi undang-undang.
+Cadangkan database dari Gudang > Backup & Restore, lalu ganti folder `app/`, `assets/`, `config/`, dan `database/`. Jangan hapus `.env` dan `uploads/`. Perubahan struktur tabel berjalan otomatis pada halaman pertama yang dibuka (`database/migrations/schema.php`).
+
+## Struktur folder
+
+```
+admin.php, gudang.php, cashier.php     entry point tiap portal (tipis, hanya urutan alur)
+login.php, logout.php, index.php       masuk, keluar, halaman awal
+
+app/
+  bootstrap.php        konstanta path, konfigurasi, helper, autoload kelas App\
+  Controllers/         logika bisnis dan akses database
+    AdminController.php, GudangController.php, CashierController.php
+    Admin/Concerns/, Gudang/Concerns/, Cashier/Concerns/   method per fitur (trait)
+  Http/                alur satu permintaan per portal
+    Admin/             auth.php, actions.php, page.php
+    Cashier/           auth.php, actions.php, page.php
+    Gudang/            auth.php, access.php, page.php, actions/, api/
+    Auth/              login dan logout
+  Views/               HTML per portal: admin/, gudang/, cashier/, auth/
+  Helpers/             format angka dan tanggal, ikon, filter riwayat
+  Support/             sesi, portal, CSRF, persetujuan, pesan kesalahan
+  Console/             pasang.php (pemasangan database, dari terminal)
+
+assets/                css/, js/, img/ (js/gudang/ berisi skrip Gudang per fitur)
+config/                env.php, database.php
+database/              veloce_pos.sql (struktur dan data contoh), migrations/
+docker/                pengaturan Apache dan PHP untuk hosting
+storage/               cadangan yang dibuat dari aplikasi
+uploads/               foto produk
+```
+
+Folder `app/`, `config/`, `database/`, `storage/`, dan `docker/` ditutup dari akses browser lewat `.htaccess`.
+
+## Alur satu permintaan
+
+Contoh `gudang.php`: `bootstrap` → `Http/Gudang/auth.php` (siapa yang login) → bila ada `action`: `access.php` (izin), lalu `actions/` dan `api/` → `page.php` (data halaman) → `Views/gudang/layout.php`.
+
+## Aturan menambah kode
+
+- Query dan aturan bisnis masuk ke trait di `app/Controllers/<Portal>/Concerns/`.
+- Aksi form atau AJAX masuk ke `app/Http/<Portal>/`.
+- HTML masuk ke `app/Views/<portal>/`. JavaScript masuk ke `assets/js/`; nilai dari server dikirim lewat objek kecil seperti `window.GUDANG`.
+- Perubahan tabel ditambahkan sebagai versi baru di `database/migrations/schema.php`.
+
+## Persetujuan transaksi
+
+Void kasir, batal penjualan VM, hapus dokumen gudang, dan stock opname berselisih menunggu persetujuan. Setiap jenis punya saklar di Admin > Pengaturan sistem.
+
+1. Permintaan disimpan di `approval_requests` dan muncul sebagai lencana di menu Approval center.
+2. Admin menyetujui atau menolak. Pemohon tidak bisa memutuskan permintaannya sendiri.
+3. Halaman pemohon menanyakan status setiap beberapa detik (`assets/js/approval-wait.js`), lalu menjalankan aksinya satu kali setelah disetujui. Pelaku yang tercatat di audit tetap pemohonnya.
+
+Kode: `app/Support/approval.php`, `app/Http/Gudang/actions/approval.php`, dan bagian approval di `app/Http/Cashier/actions.php`.
+
+## Logo
+
+Simpan logo sebagai `assets/img/logo-twb.svg` (atau `.png`, `.webp`, `.jpg`). Sidebar, halaman login, dan kop cetak memakainya otomatis.

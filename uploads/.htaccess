@@ -1,0 +1,4 @@
+# Folder unggahan: file PHP/skrip tidak boleh dijalankan dari sini.
+<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>

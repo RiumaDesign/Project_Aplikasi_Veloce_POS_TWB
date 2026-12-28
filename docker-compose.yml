@@ -1,0 +1,23 @@
+# Menjalankan aplikasi dan MySQL di komputer sendiri: docker compose up --build, lalu buka http://localhost:8080
+services:
+  app:
+    build: .
+    ports: ["8080:80"]
+    environment:
+      DB_HOST: db
+      DB_USER: veloce
+      DB_PASS: ${DB_PASS:-veloce-lokal}
+      DB_NAME: veloce_pos
+      VELOCE_ADMIN_PASSWORD: ${VELOCE_ADMIN_PASSWORD:-}
+      VELOCE_DEMO_PASSWORD: ${VELOCE_DEMO_PASSWORD:-}
+    volumes: ["unggahan:/var/www/html/uploads", "simpanan:/var/www/html/storage"]
+    depends_on: [db]
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: veloce_pos
+      MYSQL_USER: veloce
+      MYSQL_PASSWORD: ${DB_PASS:-veloce-lokal}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: ["data:/var/lib/mysql"]
+volumes: { data: {}, unggahan: {}, simpanan: {} }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
+        <defs>
+            <linearGradient id="coffeeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#451a03"/>
+                <stop offset="50%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#270e02"/>
+            </linearGradient>
+        </defs>
+        <!-- Cap -->
+        <rect x="42" y="12" width="16" height="10" rx="2" fill="#d97706"/>
+        <!-- Bottle Body -->
+        <path d="M44 22 L44 32 L32 46 L32 120 Q32 126 40 126 L60 126 Q68 126 68 120 L68 46 L56 32 L56 22 Z" fill="url(#coffeeGrad)"/>
+        <!-- Highlight -->
+        <path d="M36 50 L36 115" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+        <!-- Label -->
+        <rect x="31" y="65" width="38" height="36" rx="2" fill="#1c1917"/>
+        <rect x="35" y="70" width="30" height="4" rx="1" fill="#f59e0b"/>
+        <text x="50" y="87" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#fef3c7" text-anchor="middle">KOPI</text>
+        <text x="50" y="96" font-family="Arial, sans-serif" font-size="6" fill="#fbbf24" text-anchor="middle">BOROBUDUR</text>
+    </svg>

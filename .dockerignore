@@ -1,0 +1,7 @@
+.git
+.github
+.env
+*.md
+storage/backups/*.sql
+storage/logs/*.log
+docker-compose.yml
