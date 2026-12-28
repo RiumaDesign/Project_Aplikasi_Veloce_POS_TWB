@@ -1845,7 +1845,11 @@ body.pos-body {
 .pos-app-wrapper.sidebar-collapsed .pos-logo-mark.has-logo-img { height: 17px !important; }
 
 /* Pemantau persetujuan (assets/js/approval-wait.js): kartu di pojok kanan bawah */
-.apw { position: fixed; right: 16px; bottom: 16px; z-index: 1200; width: min(340px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; }
+.apw { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1200; width: max-content; max-width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.apw-item { width: min(340px, calc(100vw - 32px)); }
+.apw-pill { min-height: 32px; padding: 0 14px; border: 1px solid #b45309; border-radius: 16px; background: #fffbeb; color: #7c2d12; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14); }
+.apw-pill:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+@media (max-width: 768px) { .apw { top: 10px; left: auto; right: 12px; transform: none; align-items: flex-end; } .apw-pill { min-height: 40px; border-radius: 20px; } }
 .apw-item { padding: 12px 14px; border: 1px solid var(--border-color, #e2e8f0); border-left: 4px solid #b45309; border-radius: 10px; background: var(--bg-card, #ffffff); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); }
 .apw-item.is-ok { border-left-color: #15803d; }
 .apw-item.is-bad { border-left-color: #b91c1c; }

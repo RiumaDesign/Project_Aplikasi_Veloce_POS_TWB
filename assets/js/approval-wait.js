@@ -1,8 +1,8 @@
 /**
  * Pemantau persetujuan (approval) untuk Portal Gudang dan Kasir.
  *
- * Menampilkan kartu kecil di pojok kanan bawah selama ada permintaan milik pengguna ini yang menunggu
- * persetujuan admin, dan menanyakan statusnya ke server tiap beberapa detik. Begitu disetujui, server
+ * Selama ada permintaan milik pengguna ini yang menunggu persetujuan admin, tombol kecil tampil di tengah atas
+ * (tidak menutupi tombol simpan atau bayar) dan bisa dibuka untuk melihat rinciannya. Skrip ini juga menanyakan statusnya ke server tiap beberapa detik. Begitu disetujui, server
  * menjalankan aksinya pada permintaan itu juga; hasilnya ditampilkan, lalu halaman dimuat ulang.
  * Konfigurasi dari server: window.APPROVAL_WAIT = { endpoint: 'gudang.php' | 'cashier.php', csrf: '...' }.
  */
@@ -11,7 +11,14 @@
     var cfg = window.APPROVAL_WAIT;
     if (!cfg || !cfg.endpoint) return;
     var INTERVAL = 4000;
-    var box = null, timer = null, busy = false;
+    var box = null, timer = null, busy = false, expanded = false, edited = false;
+
+    // Isian atau keranjang yang belum disimpan tidak boleh hilang karena halaman dimuat ulang otomatis
+    document.addEventListener('input', function (e) { if (e.isTrusted) edited = true; }, true);
+    document.addEventListener('submit', function () { edited = false; }, true);
+    function hasUnsaved() {
+        return edited || !!document.querySelector('.pos-cart-item-row, .modal-overlay.open');
+    }
 
     function el(tag, cls, text) {
         var e = document.createElement(tag);
@@ -42,6 +49,13 @@
             item.appendChild(el('div', 'apw-text', d.message));
             b.appendChild(item);
         });
+        if (!open.length) return;
+        var pill = el('button', 'apw-pill', open.length + ' menunggu persetujuan');
+        pill.type = 'button';
+        pill.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        pill.addEventListener('click', function () { expanded = !expanded; render(open, done); });
+        b.appendChild(pill);
+        if (!expanded) return;
         open.forEach(function (o) {
             var item = el('div', 'apw-item');
             item.appendChild(el('div', 'apw-title', o.description));
@@ -75,7 +89,13 @@
                 render(open, done);
                 if (done.length) {
                     // Beri waktu membaca hasilnya, lalu muat ulang supaya data di halaman ikut berubah
-                    setTimeout(function () { window.location.reload(); }, 3500);
+                    setTimeout(function () {
+                        if (!hasUnsaved()) { window.location.reload(); return; }
+                        var again = el('button', 'apw-cancel', 'Muat ulang untuk melihat data terbaru');
+                        again.type = 'button';
+                        again.addEventListener('click', function () { window.location.reload(); });
+                        if (box) box.firstChild.appendChild(again);
+                    }, 3500);
                     return;
                 }
                 if (open.length) schedule(INTERVAL);
