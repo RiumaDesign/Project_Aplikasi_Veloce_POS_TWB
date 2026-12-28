@@ -61,6 +61,13 @@ for ($i = 1; ; $i++) {
         $db = new mysqli($host, $user, $pass, $name, $port);
         break;
     } catch (mysqli_sql_exception $e) {
+        if ($e->getCode() === 1049 && preg_match('/^[A-Za-z0-9_]+$/', $name)) {
+            // Server siap, tetapi database dengan nama ini belum ada. Database lain di server yang sama tidak disentuh.
+            $db = new mysqli($host, $user, $pass, null, $port);
+            $db->query("CREATE DATABASE `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $db->select_db($name);
+            break;
+        }
         if ($i >= 30) {
             fwrite(STDERR, 'Tidak dapat terhubung ke basis data: ' . $e->getMessage() . "\n");
             exit(1);
