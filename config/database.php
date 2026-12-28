@@ -16,7 +16,17 @@ $dbPort = (int) appEnv('DB_PORT', appEnv('MYSQLPORT', 3306));
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
-    $conn = new mysqli($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
+    // Di hosting gratis server MySQL bisa sedang tidur dan butuh beberapa detik untuk bangun. Hanya kegagalan
+    // menghubungi server (2002, 2003, 2006, 2013) yang dicoba ulang; salah password atau nama database langsung gagal.
+    for ($percobaan = 1; ; $percobaan++) {
+        try {
+            $conn = new mysqli($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
+            break;
+        } catch (mysqli_sql_exception $e) {
+            if ($percobaan >= 8 || !in_array($e->getCode(), [2002, 2003, 2006, 2013], true)) throw $e;
+            sleep(2);
+        }
+    }
     $conn->set_charset('utf8mb4');
     // Server MySQL di hosting umumnya memakai UTC. NOW() dan CURDATE() disamakan dengan jam PHP (WIB), dan mode SQL
     // disamakan di semua server supaya query berperilaku sama di XAMPP, MariaDB, dan MySQL 8.
